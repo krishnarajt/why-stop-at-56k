@@ -81,7 +81,12 @@ export function TransmitLab() {
       );
       // let the spinner paint before the synchronous DSP burst
       await new Promise((r) => setTimeout(r, 0));
-      setSignal(await encodeToAudio(bundled, profileId, password));
+      try {
+        setSignal(await encodeToAudio(bundled, profileId, password));
+      } catch (e: any) {
+        console.error("Failed to generate signal:", e);
+        alert(e?.message ?? String(e));
+      }
     } finally {
       setBusy(false);
     }

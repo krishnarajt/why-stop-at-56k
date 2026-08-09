@@ -142,6 +142,15 @@ export function modulate(
     headerSyms.length * sps +
     paySyms.length * sps;
 
+  // Safety guard: prevent insane allocations (e.g. accidentally large files)
+  // Rough threshold: ~20 million samples (~417s at 48kHz). Throw rather
+  // than attempt allocation to avoid the RangeError seen in the browser.
+  const MAX_SAMPLES = 20_000_000;
+  if (!Number.isFinite(total) || total <= 0 || total > MAX_SAMPLES)
+    throw new Error(
+      `payload too large to modulate: ${total.toLocaleString()} samples (limit ${MAX_SAMPLES.toLocaleString()})`
+    );
+
   const buf = new Float32Array(total);
   let off = 0;
   buf.set(chirp, off);
